@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: cams_postgres
+    environment:
+      POSTGRES_USER: cams_user
+      POSTGRES_PASSWORD: cams_pass
+      POSTGRES_DB: cams_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - cams_postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: cams_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - cams_redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  cams_postgres_data:
+    driver: local
+  cams_redis_data:
+    driver: local

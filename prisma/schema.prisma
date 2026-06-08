@@ -1,0 +1,297 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMINISTRATOR
+  COLLECTION_MANAGER
+  SUPERVISOR
+  COLLECTION_AGENT
+  FINANCE_OFFICER
+  AUDITOR
+}
+
+enum AgentStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum RiskCategory {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum CaseStatus {
+  NEW
+  ASSIGNED
+  IN_PROGRESS
+  FOLLOW_UP_REQUIRED
+  PROMISE_TO_PAY
+  PARTIAL_PAYMENT_RECEIVED
+  FULLY_PAID
+  ESCALATED
+  CLOSED
+  WRITTEN_OFF
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ActivityType {
+  PHONE_CALL
+  FIELD_VISIT
+  EMAIL
+  SMS
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  ONLINE_PAYMENT
+  MOBILE_WALLET
+  CHEQUE
+}
+
+enum PromiseStatus {
+  PENDING
+  KEPT
+  BROKEN
+  PARTIAL
+}
+
+enum RouteStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum NotificationType {
+  NEW_ASSIGNMENT
+  FOLLOW_UP_REMINDER
+  PAYMENT_DUE
+  ESCALATION_ALERT
+  TARGET_ACHIEVEMENT
+}
+
+enum DeliveryChannel {
+  SMS
+  EMAIL
+  PUSH
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  lastLoginAt  DateTime?
+  sessions     Session[]
+  agentProfile Agent?     
+  notifications Notification[]
+  auditLogs    AuditLog[]
+  verifiedPayments Payment[] @relation("VerifiedPayments")
+  notesWritten Note[]
+  docsUploaded Document[]
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Agent {
+  id               String            @id @default(uuid())
+  userId           String            @unique
+  user             User              @relation(fields: [userId], references: [id])
+  agentCode        String            @unique
+  assignedRegion   String
+  teamName         String
+  supervisorId     String?
+  supervisor       Agent?            @relation("AgentSupervisor", fields: [supervisorId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  subordinates     Agent[]           @relation("AgentSupervisor")
+  status           AgentStatus       @default(ACTIVE)
+  collectionTarget Decimal           @db.Decimal(18, 2)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  cases            CollectionCase[]
+  activities       Activity[]
+  payments         Payment[]
+  promises         PromiseToPay[]
+  routes           Route[]
+}
+
+model Customer {
+  id                 String            @id @default(uuid())
+  customerId         String            @unique
+  fullName           String
+  nicPassport        String
+  address            String
+  contactNumbers     Json              // Array of strings or objects
+  email              String?
+  accountNumber      String            @unique
+  outstandingBalance Decimal           @db.Decimal(18, 2)
+  dueDate            DateTime
+  riskCategory       RiskCategory
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  cases              CollectionCase[]
+  payments           Payment[]
+  promises           PromiseToPay[]
+  notes              Note[]
+  documents          Document[]
+}
+
+model Note {
+  id         String   @id @default(uuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  content    String
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id])
+  createdAt  DateTime @default(now())
+}
+
+model Document {
+  id           String   @id @default(uuid())
+  customerId   String
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fileName     String
+  fileUrl      String
+  fileType     String
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime @default(now())
+}
+
+model CollectionCase {
+  id               String         @id @default(uuid())
+  caseNumber       String         @unique
+  customerId       String
+  customer         Customer       @relation(fields: [customerId], references: [id])
+  assignedAgentId  String?
+  assignedAgent    Agent?         @relation(fields: [assignedAgentId], references: [id])
+  status           CaseStatus     @default(NEW)
+  priority         Priority       @default(MEDIUM)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  closedAt         DateTime?
+  escalationReason String?
+  activities       Activity[]
+  payments         Payment[]
+  promises         PromiseToPay[]
+}
+
+model Activity {
+  id             String         @id @default(uuid())
+  caseId         String
+  case           CollectionCase @relation(fields: [caseId], references: [id])
+  agentId        String
+  agent          Agent          @relation(fields: [agentId], references: [id])
+  type           ActivityType
+  activityDate   DateTime
+  outcome        String
+  notes          String?
+  callDuration   Int?
+  gpsLocation    Json?          // {lat: number, lng: number}
+  images         Json?          // Array of URLs
+  emailContent   String?
+  deliveryStatus String?
+  createdAt      DateTime       @default(now())
+}
+
+model Payment {
+  id                  String         @id @default(uuid())
+  receiptNumber       String         @unique
+  caseId              String
+  case                CollectionCase @relation(fields: [caseId], references: [id])
+  customerId          String
+  customer            Customer       @relation(fields: [customerId], references: [id])
+  agentId             String?
+  agent               Agent?         @relation(fields: [agentId], references: [id])
+  amount              Decimal        @db.Decimal(18, 2)
+  paymentDate         DateTime
+  method              PaymentMethod
+  receiptImageUrl     String?
+  isVerified          Boolean        @default(false)
+  verifiedById        String?
+  verifiedBy          User?          @relation("VerifiedPayments", fields: [verifiedById], references: [id])
+  verifiedAt          DateTime?
+  acknowledgementSent Boolean        @default(false)
+  createdAt           DateTime       @default(now())
+}
+
+model PromiseToPay {
+  id             String         @id @default(uuid())
+  caseId         String
+  case           CollectionCase @relation(fields: [caseId], references: [id])
+  customerId     String
+  customer       Customer       @relation(fields: [customerId], references: [id])
+  agentId        String
+  agent          Agent          @relation(fields: [agentId], references: [id])
+  promisedAmount Decimal        @db.Decimal(18, 2)
+  promisedDate   DateTime
+  customerRemarks String?
+  followUpStatus PromiseStatus  @default(PENDING)
+  reminderSentAt DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Route {
+  id            String      @id @default(uuid())
+  agentId       String
+  agent         Agent       @relation(fields: [agentId], references: [id])
+  date          DateTime
+  plannedStops  Json        // Array of objects with customer details and order
+  actualPath    Json?       // Array of lat/lng objects
+  startTime     DateTime?
+  endTime       DateTime?
+  totalDistance Float?
+  status        RouteStatus @default(PLANNED)
+}
+
+model Notification {
+  id             String           @id @default(uuid())
+  userId         String
+  user           User             @relation(fields: [userId], references: [id])
+  type           NotificationType
+  title          String
+  message        String
+  isRead         Boolean          @default(false)
+  channel        DeliveryChannel
+  deliveryStatus String           @default("PENDING")
+  createdAt      DateTime         @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  module    String
+  recordId  String?
+  oldValue  Json?
+  newValue  Json?
+  ipAddress String?
+  userAgent String?
+  timestamp DateTime @default(now())
+}
