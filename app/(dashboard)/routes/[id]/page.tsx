@@ -123,20 +123,20 @@ export default function RouteDetailPage() {
 
   if (!route) {
     return (
-      <div className="text-center py-12 bg-slate-950 border border-slate-800 rounded-2xl">
+      <div className="text-center py-12 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm">
         <AlertCircle className="h-10 w-10 text-rose-500 mx-auto mb-3" />
-        <p className="text-slate-400 text-sm">Visitation route record not found.</p>
+        <p className="text-slate-500 dark:text-slate-400 text-sm">Visitation route record not found.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 text-slate-850 dark:text-slate-100">
       {/* Header back navigation */}
       <div className="flex items-center justify-between">
         <button
           onClick={() => router.push('/routes')}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Routes Planner
@@ -146,19 +146,19 @@ export default function RouteDetailPage() {
       {/* Main Stats and Controls Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Left Side Stop Control list */}
-        <div className="bg-[#0F172A] border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl">
-          <div className="border-b border-slate-800 pb-3 flex items-center justify-between">
-            <h3 className="font-bold text-sm text-white flex items-center gap-2">
+        <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-6 shadow-sm dark:shadow-xl">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
               <Navigation className="h-4 w-4 text-blue-500" />
               Route Tracking
             </h3>
             <span
               className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                 route.status === 'COMPLETED'
-                  ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-500/20'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20'
                   : route.status === 'IN_PROGRESS'
-                  ? 'bg-blue-950/40 text-blue-400 border border-blue-500/20 animate-pulse'
-                  : 'bg-slate-800 text-slate-400'
+                  ? 'bg-blue-55 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20 animate-pulse'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
               }`}
             >
               {route.status}
@@ -166,47 +166,47 @@ export default function RouteDetailPage() {
           </div>
 
           {/* Route Summary */}
-          <div className="space-y-3 text-xs border-b border-slate-800 pb-4">
+          <div className="space-y-3 text-xs border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex items-center justify-between">
               <span className="text-slate-500 flex items-center gap-1.5">
                 <User className="h-3.5 w-3.5" /> Agent:
               </span>
-              <span className="font-semibold text-white">{route.agent.user.name}</span>
+              <span className="font-semibold text-slate-900 dark:text-white">{route.agent.user.name}</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-slate-500 flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5" /> Date:
               </span>
-              <span className="font-semibold text-white">{formatDate(route.date)}</span>
+              <span className="font-semibold text-slate-900 dark:text-white">{formatDate(route.date)}</span>
             </div>
             {route.startTime && (
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Start Time:</span>
-                <span className="text-slate-350">{formatDateTime(route.startTime)}</span>
+                <span className="text-slate-700 dark:text-slate-350">{formatDateTime(route.startTime)}</span>
               </div>
             )}
             {route.endTime && (
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">End Time:</span>
-                <span className="text-slate-350">{formatDateTime(route.endTime)}</span>
+                <span className="text-slate-700 dark:text-slate-350">{formatDateTime(route.endTime)}</span>
               </div>
             )}
             {route.totalDistance && (
               <div className="flex items-center justify-between">
                 <span className="text-slate-500">Distance Travelled:</span>
-                <span className="font-mono font-bold text-white">{route.totalDistance.toFixed(1)} km</span>
+                <span className="font-mono font-bold text-slate-900 dark:text-white">{route.totalDistance.toFixed(1)} km</span>
               </div>
             )}
           </div>
 
           {/* Live Simulation Tools */}
           {route.status === 'IN_PROGRESS' && (
-            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/80 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
+            <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                 <Sparkles className="h-4 w-4 animate-spin-slow" />
                 <span>GPS Telemetry Simulator</span>
               </div>
-              <p className="text-[10px] text-slate-500">Simulate collection agent mobile GPS coordinates pings in the field.</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400">Simulate collection agent mobile GPS coordinates pings in the field.</p>
               <button
                 onClick={handleSimulateGPS}
                 className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 py-2 text-xs font-bold text-white transition-colors"
@@ -241,42 +241,42 @@ export default function RouteDetailPage() {
 
           {/* Planned stops control list */}
           <div className="space-y-3">
-            <h4 className="text-xs font-bold text-slate-400">Stops Queue Check List</h4>
+            <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400">Stops Queue Check List</h4>
             <div className="space-y-2">
               {stops.map((stop, index) => (
                 <div
                   key={stop.customerId}
-                  className="p-3 bg-slate-950 rounded-xl border border-slate-850 flex flex-col gap-2 text-xs"
+                  className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-850 flex flex-col gap-2 text-xs"
                 >
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 font-bold text-[10px] text-slate-400">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-800 font-bold text-[10px] text-slate-600 dark:text-slate-400">
                         {stop.order}
                       </span>
-                      <strong className="text-white truncate max-w-[130px]">{stop.customerName}</strong>
+                      <strong className="text-slate-900 dark:text-white truncate max-w-[130px]">{stop.customerName}</strong>
                     </div>
                     
                     {/* Status badge */}
                     <span
                       className={`text-[9px] font-bold uppercase ${
                         stop.status === 'COMPLETED'
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-600 dark:text-emerald-400'
                           : stop.status === 'SKIPPED'
-                          ? 'text-rose-400'
+                          ? 'text-rose-600 dark:text-rose-400'
                           : 'text-slate-500'
                       }`}
                     >
                       {stop.status}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-500 truncate">{stop.address}</p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{stop.address}</p>
 
                   {/* Actions for checks */}
                   {route.status === 'IN_PROGRESS' && (
                     <div className="flex justify-end gap-2 pt-1">
                       <button
                         onClick={() => handleStopStatus(index, 'SKIPPED')}
-                        className="rounded px-2 py-0.5 text-[10px] font-bold border border-slate-850 text-rose-500 hover:bg-rose-950/20"
+                        className="rounded px-2 py-0.5 text-[10px] font-bold border border-rose-200 dark:border-slate-850 text-rose-600 dark:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20"
                       >
                         Skip
                       </button>
@@ -296,15 +296,15 @@ export default function RouteDetailPage() {
 
         {/* Right Side Map Grid */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="flex justify-between items-center bg-slate-950 px-4 py-3 rounded-2xl border border-slate-800">
+          <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-950 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div className="flex items-center gap-2 text-xs">
               <Map className="h-4 w-4 text-blue-500" />
-              <span className="text-slate-400">Telemetry tracking: </span>
-              <strong className="text-emerald-400 font-mono">{actualPath.length} GPS checkpoints logged</strong>
+              <span className="text-slate-600 dark:text-slate-400">Telemetry tracking: </span>
+              <strong className="text-emerald-600 dark:text-emerald-400 font-mono">{actualPath.length} GPS checkpoints logged</strong>
             </div>
           </div>
 
-          <div className="h-[520px]">
+          <div className="h-[520px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm">
             <LeafletMap stops={stops} actualPath={actualPath} />
           </div>
         </div>

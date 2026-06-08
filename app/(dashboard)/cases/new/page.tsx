@@ -84,7 +84,7 @@ export default function NewCasePage() {
       <div>
         <Link
           href="/cases"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-850 dark:hover:text-white transition-colors"
         >
           <ChevronLeft className="h-4 w-4" />
           Back to Cases
@@ -93,13 +93,13 @@ export default function NewCasePage() {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">Create Collection Case</h1>
-        <p className="text-sm text-slate-400 mt-1">Initiate a debt recovery ledger and allocate resources.</p>
+        <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Create Collection Case</h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Initiate a debt recovery ledger and allocate resources.</p>
       </div>
 
       {/* Error alert */}
       {error && (
-        <div className="flex items-center gap-3 rounded-xl border border-rose-500/20 bg-rose-950/20 p-4 text-xs text-rose-400">
+        <div className="flex items-center gap-3 rounded-xl border border-rose-200 dark:border-rose-500/20 bg-rose-100 dark:bg-rose-950/20 p-4 text-xs text-rose-700 dark:text-rose-400">
           <AlertCircle className="h-5 w-5 flex-shrink-0" />
           <p>{error}</p>
         </div>
@@ -108,16 +108,16 @@ export default function NewCasePage() {
       {/* Form Card */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-800 bg-[#0F172A] p-6 md:p-8 shadow-2xl space-y-6"
+        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-6 md:p-8 shadow-2xl space-y-6"
       >
         {/* Customer Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-300">Select Customer Account *</label>
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Select Customer Account *</label>
           <select
             required
             value={customerId}
             onChange={(e) => setCustomerId(e.target.value)}
-            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-sm text-slate-300 focus:border-blue-500 focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 focus:border-blue-500 focus:outline-none transition-colors"
           >
             <option value="">-- Choose Customer --</option>
             {customersList.map((c: any) => (
@@ -130,11 +130,11 @@ export default function NewCasePage() {
 
         {/* Agent Selector */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-300">Assign Collection Agent</label>
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Assign Collection Agent</label>
           <select
             value={assignedAgentId}
             onChange={(e) => setAssignedAgentId(e.target.value)}
-            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-sm text-slate-300 focus:border-blue-500 focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 focus:border-blue-500 focus:outline-none transition-colors"
           >
             <option value="">-- Keep Unassigned (New Status) --</option>
             {agentsList.map((a: any) => (
@@ -147,11 +147,11 @@ export default function NewCasePage() {
 
         {/* Priority */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-300">Collection Case Priority *</label>
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Collection Case Priority *</label>
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as Priority)}
-            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-sm text-slate-300 focus:border-blue-500 focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 focus:border-blue-500 focus:outline-none transition-colors"
           >
             <option value="LOW">Low Priority</option>
             <option value="MEDIUM">Medium Priority</option>
@@ -162,21 +162,21 @@ export default function NewCasePage() {
 
         {/* Initial Case Notes */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-slate-300">Initial Collection Notes</label>
+          <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Initial Collection Notes</label>
           <textarea
             rows={4}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Document initial screening observations, payment promises, or context to hand over to the assigned agent..."
-            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-3 text-sm text-slate-200 focus:border-blue-500 focus:outline-none transition-colors"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-3 text-sm text-slate-900 dark:text-slate-200 focus:border-blue-500 focus:outline-none transition-colors"
           />
         </div>
 
         {/* Action buttons */}
-        <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+        <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
           <Link
             href="/cases"
-            className="rounded-xl border border-slate-800 bg-slate-950 px-5 py-2.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+            className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-5 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors"
           >
             Cancel
           </Link>

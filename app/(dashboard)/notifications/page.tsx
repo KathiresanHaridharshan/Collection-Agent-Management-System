@@ -125,13 +125,13 @@ export default function NotificationsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Notification Alerts</h1>
-          <p className="text-sm text-slate-400 mt-1">Review internal user broadcast trails and check automated SMTP mail/SMS dispatches.</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Notification Alerts</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Review internal user broadcast trails and check automated SMTP mail/SMS dispatches.</p>
         </div>
         {notifications.length > 0 && (
           <button
             onClick={() => markAllReadMutation.mutate()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-xs font-semibold text-slate-350 hover:text-white hover:bg-slate-900 transition-all self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-350 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-900 transition-all self-start sm:self-auto shadow-sm"
           >
             Mark All as Read
           </button>
@@ -140,20 +140,20 @@ export default function NotificationsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Left List Pane: User's Alerts */}
-        <div className="lg:col-span-2 bg-[#0F172A] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-          <h3 className="font-bold text-sm text-white flex items-center gap-2">
-            <Bell className="h-4 w-4 text-blue-500" />
+        <div className="lg:col-span-2 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-4">
+          <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+            <Bell className="h-4 w-4 text-blue-600 dark:text-blue-500" />
             Alerts History Inbox
           </h3>
 
           <div className="space-y-3 max-h-[550px] overflow-y-auto pr-1">
             {isLoading ? (
               [...Array(3)].map((_, i) => (
-                <div key={i} className="h-20 bg-slate-900/40 animate-pulse rounded-xl" />
+                <div key={i} className="h-20 bg-slate-100/50 dark:bg-slate-900/40 animate-pulse rounded-xl" />
               ))
             ) : notifications.length === 0 ? (
-              <div className="text-center py-12 text-slate-500 text-xs border border-dashed border-slate-800/60 rounded-2xl flex flex-col items-center justify-center gap-2">
-                <Bell className="h-8 w-8 text-slate-700" />
+              <div className="text-center py-12 text-slate-500 text-xs border border-dashed border-slate-200 dark:border-slate-800/60 rounded-2xl flex flex-col items-center justify-center gap-2">
+                <Bell className="h-8 w-8 text-slate-400 dark:text-slate-700" />
                 <span>Your inbox is empty. No notifications logged.</span>
               </div>
             ) : (
@@ -162,16 +162,16 @@ export default function NotificationsPage() {
                   key={notif.id}
                   className={`p-4 rounded-xl border flex gap-3.5 text-xs transition-all ${
                     notif.isRead
-                      ? 'bg-slate-950/20 text-slate-400 border-slate-850'
-                      : 'bg-blue-950/20 text-slate-200 border-slate-800 border-l-4 border-l-blue-500 shadow-md shadow-blue-950/10'
+                      ? 'bg-slate-50/50 dark:bg-slate-950/20 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-850'
+                      : 'bg-blue-50/50 dark:bg-blue-950/20 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 border-l-4 border-l-blue-500 shadow-sm dark:shadow-md dark:shadow-blue-950/10'
                   }`}
                 >
                   <div className={`p-2.5 rounded-lg border flex-shrink-0 ${
                     notif.channel === 'EMAIL'
-                      ? 'bg-blue-600/10 text-blue-400 border-blue-500/10'
+                      ? 'bg-blue-50 dark:bg-blue-600/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-500/10'
                       : notif.channel === 'SMS'
-                      ? 'bg-emerald-600/10 text-emerald-400 border-emerald-500/10'
-                      : 'bg-purple-600/10 text-purple-400 border-purple-500/10'
+                      ? 'bg-emerald-50 dark:bg-emerald-600/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/10'
+                      : 'bg-purple-50 dark:bg-purple-600/10 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-500/10'
                   }`}>
                     {notif.channel === 'EMAIL' ? (
                       <Mail className="h-4 w-4" />
@@ -184,12 +184,12 @@ export default function NotificationsPage() {
 
                   <div className="flex-1 space-y-1">
                     <div className="flex justify-between items-start">
-                      <span className="font-bold text-white text-sm">{notif.title}</span>
-                      <span className="text-[10px] text-slate-500">{formatDateTime(notif.createdAt)}</span>
+                      <span className="font-bold text-slate-900 dark:text-white text-sm">{notif.title}</span>
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500">{formatDateTime(notif.createdAt)}</span>
                     </div>
-                    <p className="leading-relaxed text-slate-300">{notif.message}</p>
+                    <p className="leading-relaxed text-slate-700 dark:text-slate-300">{notif.message}</p>
                     
-                    <div className="flex items-center gap-4 pt-2 text-[10px] text-slate-500 font-semibold uppercase">
+                    <div className="flex items-center gap-4 pt-2 text-[10px] text-slate-400 dark:text-slate-500 font-semibold uppercase">
                       <span>Channel: {notif.channel}</span>
                       <span className="flex items-center gap-1">
                         <span className={`h-1.5 w-1.5 rounded-full ${notif.deliveryStatus === 'SUCCESS' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
@@ -205,21 +205,21 @@ export default function NotificationsPage() {
 
         {/* Right Pane: Admin Dispatch Tester Simulation */}
         {isPowerUser && (
-          <div className="bg-[#0F172A] border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
-            <h3 className="font-bold text-sm text-white border-b border-slate-800 pb-3 flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-emerald-400" />
+          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm dark:shadow-xl space-y-6">
+            <h3 className="font-bold text-sm text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               Gateway Dispatch Tester
             </h3>
 
             {simSuccess && (
-              <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/20 text-xs text-emerald-400 flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-2">
                 <CheckCircle className="h-4 w-4" />
                 Notification dispatched to API and logged!
               </div>
             )}
 
             {simError && (
-              <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/20 text-xs text-rose-400 flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/20 text-xs text-rose-700 dark:text-rose-400 flex items-center gap-2">
                 <AlertCircle className="h-4 w-4" />
                 {simError}
               </div>
@@ -227,12 +227,12 @@ export default function NotificationsPage() {
 
             <form onSubmit={handleSimulateSubmit} className="space-y-4">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-400">Target User to Alert</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-400">Target User to Alert</label>
                 <select
                   required
                   value={targetUserId}
                   onChange={(e) => setTargetUserId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-sm text-slate-350 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-350 focus:border-blue-500 focus:outline-none"
                 >
                   <option value="">Select User Profile...</option>
                   {users.map((u: any) => (
@@ -244,7 +244,7 @@ export default function NotificationsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-400">Notification Alert Type</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-400">Notification Alert Type</label>
                 <select
                   value={notifType}
                   onChange={(e) => {
@@ -267,7 +267,7 @@ export default function NotificationsPage() {
                       setNotifMessage('Congratulations! You have completed 100% of your recovery targets this month.');
                     }
                   }}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-sm text-slate-350 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-350 focus:border-blue-500 focus:outline-none"
                 >
                   <option value="NEW_ASSIGNMENT">New Assignment</option>
                   <option value="FOLLOW_UP_REMINDER">Follow-up Reminder</option>
@@ -278,11 +278,11 @@ export default function NotificationsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-400">Delivery Channel Gateway</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-400">Delivery Channel Gateway</label>
                 <select
                   value={deliveryChannel}
                   onChange={(e) => setDeliveryChannel(e.target.value as DeliveryChannel)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-sm text-slate-350 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-800 dark:text-slate-350 focus:border-blue-500 focus:outline-none"
                 >
                   <option value="SMS">Simulated Twilio SMS Gateway</option>
                   <option value="EMAIL">Simulated Nodemailer SMTP Email</option>
@@ -291,24 +291,24 @@ export default function NotificationsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-400">Custom Title Header</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-400">Custom Title Header</label>
                 <input
                   type="text"
                   required
                   value={notifTitle}
                   onChange={(e) => setNotifTitle(e.target.value)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-4 py-2.5 text-sm text-slate-200 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-900 dark:text-slate-200 focus:border-blue-500 focus:outline-none placeholder-slate-400 dark:placeholder-slate-500"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-400">Notification message content</label>
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-400">Notification message content</label>
                 <textarea
                   rows={4}
                   required
                   value={notifMessage}
                   onChange={(e) => setNotifMessage(e.target.value)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-slate-200 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 text-xs text-slate-900 dark:text-slate-200 focus:border-blue-500 focus:outline-none placeholder-slate-400 dark:placeholder-slate-500"
                 />
               </div>
 
