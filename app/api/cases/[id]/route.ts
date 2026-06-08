@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { listDocs, getDocById, setDocById } from '@/lib/firestore-helpers';
+import { listDocs, getDocById, setDocById } from '@/lib/firestore-admin-helpers';
 import { checkPermission } from '@/lib/rbac';
 import { logAudit, getRequestMeta } from '@/lib/audit';
 import { caseUpdateSchema } from '@/lib/validations';
 import { CaseStatus, Role } from '@/lib/types';
-import { where } from 'firebase/firestore';
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {

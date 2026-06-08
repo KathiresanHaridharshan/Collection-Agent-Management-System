@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { db } from '@/lib/firebase';
-import { doc, getDoc, runTransaction, collection } from 'firebase/firestore';
+import { adminDb } from '@/lib/firebase-admin';
 import { Role, CaseStatus } from '@/lib/types';
 import { logAudit, getRequestMeta } from '@/lib/audit';
 
@@ -35,9 +34,9 @@ export async function PUT(
     }
 
     // Retrieve payment first outside transaction to get basic metadata
-    const paymentRef = doc(db, 'payments', id);
-    const paymentSnap = await getDoc(paymentRef);
-    if (!paymentSnap.exists()) {
+    const paymentRef = adminDb.collection('payments').doc(id);
+    const paymentSnap = await paymentRef.get();
+    if (!paymentSnap.exists) {
       return NextResponse.json({ success: false, error: 'Payment record not found' }, { status: 404 });
     }
     const payment = { id: paymentSnap.id, ...paymentSnap.data() } as any;
@@ -51,21 +50,21 @@ export async function PUT(
     if (action === 'verify') {
       let updatedPaymentData: any = null;
 
-      await runTransaction(db, async (transaction) => {
+      await adminDb.runTransaction(async (transaction) => {
         // 1. Get payment
         const paySnap = await transaction.get(paymentRef);
-        if (!paySnap.exists()) throw new Error('Payment not found');
+        if (!paySnap.exists) throw new Error('Payment not found');
 
         // 2. Get customer
-        const customerRef = doc(db, 'customers', payment.customerId);
+        const customerRef = adminDb.collection('customers').doc(payment.customerId);
         const customerSnap = await transaction.get(customerRef);
-        if (!customerSnap.exists()) throw new Error('Customer profile not found');
+        if (!customerSnap.exists) throw new Error('Customer profile not found');
         const customer = customerSnap.data() as any;
 
         // 3. Get case
-        const caseRef = doc(db, 'cases', payment.caseId);
+        const caseRef = adminDb.collection('cases').doc(payment.caseId);
         const caseSnap = await transaction.get(caseRef);
-        if (!caseSnap.exists()) throw new Error('Case profile not found');
+        if (!caseSnap.exists) throw new Error('Case profile not found');
 
         const currentBalance = Number(customer.outstandingBalance || 0);
         const paymentAmount = Number(payment.amount || 0);
@@ -98,8 +97,8 @@ export async function PUT(
         });
 
         // 7. Log activity
-        const activityId = doc(collection(db, 'activities')).id;
-        const activityRef = doc(db, 'activities', activityId);
+        const activityId = adminDb.collection('activities').doc().id;
+        const activityRef = adminDb.collection('activities').doc(activityId);
         transaction.set(activityRef, {
           id: activityId,
           caseId: payment.caseId,
@@ -128,17 +127,17 @@ export async function PUT(
       return NextResponse.json({ success: true, data: updatedPaymentData });
     } else {
       // REJECT action: Delete payment doc and log rejection
-      await runTransaction(db, async (transaction) => {
+      await adminDb.runTransaction(async (transaction) => {
         // 1. Get payment
         const paySnap = await transaction.get(paymentRef);
-        if (!paySnap.exists()) throw new Error('Payment not found');
+        if (!paySnap.exists) throw new Error('Payment not found');
 
         // 2. Delete payment
         transaction.delete(paymentRef);
 
         // 3. Log rejection activity
-        const activityId = doc(collection(db, 'activities')).id;
-        const activityRef = doc(db, 'activities', activityId);
+        const activityId = adminDb.collection('activities').doc().id;
+        const activityRef = adminDb.collection('activities').doc(activityId);
         transaction.set(activityRef, {
           id: activityId,
           caseId: payment.caseId,

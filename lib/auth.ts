@@ -1,7 +1,6 @@
 import { AuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import { listDocs, setDocById, createDoc } from './firestore-helpers';
-import { where } from 'firebase/firestore';
+import { adminListDocs, adminSetDocById, adminCreateDoc } from './firestore-admin-helpers';
 import * as bcrypt from 'bcryptjs';
 import { Role } from './types';
 
@@ -18,12 +17,14 @@ export const authOptions: AuthOptions = {
           throw new Error('Please enter both email and password.');
         }
 
-        const usersList = await listDocs('users', [where('email', '==', credentials.email)]);
+        const usersList = await adminListDocs('users', [
+          { field: 'email', op: '==', value: credentials.email },
+        ]);
         const user = usersList.length > 0 ? usersList[0] : null;
 
         if (!user) {
           // Log failed login attempt
-          await createDoc('auditLogs', {
+          await adminCreateDoc('auditLogs', {
             action: 'FAILED_LOGIN',
             module: 'AUTH',
             recordId: credentials.email,
@@ -40,7 +41,7 @@ export const authOptions: AuthOptions = {
 
         if (!isValid) {
           // Log failed login attempt
-          await createDoc('auditLogs', {
+          await adminCreateDoc('auditLogs', {
             userId: user.id,
             action: 'FAILED_LOGIN',
             module: 'AUTH',
@@ -50,16 +51,18 @@ export const authOptions: AuthOptions = {
         }
 
         // Get agent profile
-        const agentsList = await listDocs('agents', [where('userId', '==', user.id)]);
+        const agentsList = await adminListDocs('agents', [
+          { field: 'userId', op: '==', value: user.id },
+        ]);
         const agentProfile = agentsList.length > 0 ? agentsList[0] : null;
 
         // Update lastLoginAt
-        await setDocById('users', user.id, {
-          lastLoginAt: new Date()
+        await adminSetDocById('users', user.id, {
+          lastLoginAt: new Date(),
         });
 
         // Log successful login
-        await createDoc('auditLogs', {
+        await adminCreateDoc('auditLogs', {
           userId: user.id,
           action: 'USER_LOGIN',
           module: 'AUTH',

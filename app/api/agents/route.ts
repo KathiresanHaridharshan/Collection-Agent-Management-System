@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { listDocs, createDoc } from '@/lib/firestore-helpers';
+import { adminListDocs, adminCreateDoc, listDocs, createDoc } from '@/lib/firestore-admin-helpers';
 import { Role, AgentStatus } from '@/lib/types';
 import bcrypt from 'bcryptjs';
 import { logAudit, getRequestMeta } from '@/lib/audit';
-import { where } from 'firebase/firestore';
 
 export async function GET(request: Request) {
   try {
@@ -128,13 +127,13 @@ export async function POST(request: Request) {
     }
 
     // Check if agentCode already exists
-    const existingCodeList = await listDocs('agents', [where('agentCode', '==', agentCode)]);
+    const existingCodeList = await adminListDocs('agents', [{ field: 'agentCode', op: '==', value: agentCode }]);
     if (existingCodeList.length > 0) {
       return NextResponse.json({ success: false, error: 'Agent code already registered' }, { status: 400 });
     }
 
     // Check if user email already exists
-    const existingUserList = await listDocs('users', [where('email', '==', email)]);
+    const existingUserList = await adminListDocs('users', [{ field: 'email', op: '==', value: email }]);
     if (existingUserList.length > 0) {
       return NextResponse.json({ success: false, error: 'User email already exists' }, { status: 400 });
     }

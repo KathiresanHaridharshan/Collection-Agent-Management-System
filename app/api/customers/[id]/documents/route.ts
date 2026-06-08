@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { createDoc } from '@/lib/firestore-helpers';
+import { createDoc } from '@/lib/firestore-admin-helpers';
 import { checkPermission } from '@/lib/rbac';
 import { logAudit, getRequestMeta } from '@/lib/audit';
 import * as fs from 'fs/promises';

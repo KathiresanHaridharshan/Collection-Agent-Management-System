@@ -1,4 +1,4 @@
-import { createDoc } from './firestore-helpers';
+import { adminCreateDoc as createDoc } from './firestore-admin-helpers';
 
 interface AuditParams {
   userId?: string | null;

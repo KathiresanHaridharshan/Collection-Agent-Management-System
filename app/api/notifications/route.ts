@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { listDocs, getDocById, createDoc, updateDocById } from '@/lib/firestore-helpers';
+import { listDocs, getDocById, createDoc, updateDocById } from '@/lib/firestore-admin-helpers';
 import { Role, NotificationType, DeliveryChannel } from '@/lib/types';
 import nodemailer from 'nodemailer';
 import { logAudit, getRequestMeta } from '@/lib/audit';
