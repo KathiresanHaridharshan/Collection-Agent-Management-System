@@ -16,7 +16,11 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
-export function Topbar() {
+interface TopbarProps {
+  onMenuClick?: () => void;
+}
+
+export function Topbar({ onMenuClick }: TopbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
@@ -153,24 +157,36 @@ export function Topbar() {
 
   return (
     <>
-    <header className="flex h-16 items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-8 text-slate-800 dark:text-white relative">
-      {/* Breadcrumbs */}
-      <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 font-medium">
-        <Link href="/dashboard" className="hover:text-slate-800 dark:hover:text-white transition-colors">
-          CAMS
-        </Link>
-        {breadcrumbs.map((crumb, idx) => (
-          <React.Fragment key={crumb.href}>
-            <span className="text-slate-300 dark:text-slate-600">/</span>
-            {crumb.isLast ? (
-              <span className="text-slate-850 dark:text-white font-semibold">{crumb.label}</span>
-            ) : (
-              <Link href={crumb.href} className="hover:text-slate-800 dark:hover:text-white transition-colors">
-                {crumb.label}
-              </Link>
-            )}
-          </React.Fragment>
-        ))}
+    <header className="flex h-16 items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] px-4 md:px-8 text-slate-800 dark:text-white relative">
+      <div className="flex items-center">
+        {/* Hamburger Menu on Mobile */}
+        <button
+          onClick={onMenuClick}
+          className="mr-3 rounded-xl p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-white transition-colors border border-slate-200 dark:border-slate-800 md:hidden"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+
+        {/* Breadcrumbs */}
+        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 font-medium overflow-hidden whitespace-nowrap text-ellipsis">
+          <Link href="/dashboard" className="hover:text-slate-800 dark:hover:text-white transition-colors">
+            CAMS
+          </Link>
+          {breadcrumbs.map((crumb, idx) => (
+            <React.Fragment key={crumb.href}>
+              <span className="text-slate-300 dark:text-slate-600">/</span>
+              {crumb.isLast ? (
+                <span className="text-slate-800 dark:text-white font-semibold truncate max-w-[120px] md:max-w-none">{crumb.label}</span>
+              ) : (
+                <Link href={crumb.href} className="hover:text-slate-800 dark:hover:text-white transition-colors truncate max-w-[100px] md:max-w-none">
+                  {crumb.label}
+                </Link>
+              )}
+            </React.Fragment>
+          ))}
+        </div>
       </div>
 
         {/* Right side controls */}

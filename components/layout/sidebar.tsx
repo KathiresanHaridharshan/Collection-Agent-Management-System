@@ -27,9 +27,11 @@ import { Role } from '@/lib/types';
 interface SidebarProps {
   collapsed: boolean;
   setCollapsed: (collapsed: boolean) => void;
+  mobileOpen?: boolean;
+  setMobileOpen?: (open: boolean) => void;
 }
 
-export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
+export function Sidebar({ collapsed, setCollapsed, mobileOpen = false, setMobileOpen }: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const role = (session?.user as any)?.role as Role;
@@ -108,12 +110,26 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   );
 
   return (
-    <aside
-      className={cn(
-        'relative z-20 flex flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] text-slate-800 dark:text-slate-100 transition-all duration-300 ease-in-out h-screen',
-        collapsed ? 'w-20' : 'w-64'
+    <>
+      {/* Mobile Backdrop */}
+      {mobileOpen && (
+        <div 
+          onClick={() => setMobileOpen?.(false)}
+          className="fixed inset-0 z-35 bg-slate-950/40 backdrop-blur-sm md:hidden"
+        />
       )}
-    >
+
+      <aside
+        className={cn(
+          'flex flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] text-slate-800 dark:text-slate-100 transition-all duration-300 ease-in-out h-screen',
+          // Mobile responsive behaviour
+          'fixed inset-y-0 left-0 z-40 w-64 -translate-x-full',
+          mobileOpen && 'translate-x-0 shadow-2xl',
+          // Desktop behavior
+          'md:relative md:translate-x-0 md:z-20',
+          collapsed ? 'md:w-20' : 'md:w-64'
+        )}
+      >
       {/* Brand Header */}
       <div className="flex h-16 items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800">
         <Link href="/dashboard" className="flex items-center gap-2 font-bold text-xl text-slate-800 dark:text-white">
@@ -144,6 +160,7 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
             <Link
               key={item.label}
               href={item.href}
+              onClick={() => setMobileOpen?.(false)}
               className={cn(
                 'group flex items-center gap-4 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-800 dark:hover:text-white',
                 isActive
@@ -180,5 +197,6 @@ export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
         </div>
       )}
     </aside>
+    </>
   );
 }
